@@ -50,12 +50,6 @@ export function PhoneMock() {
               </div>
             </div>
 
-            <div className="flex justify-start">
-              <p className="max-w-[90%] rounded-[15px] rounded-bl-[5px] border border-line bg-white px-3 py-2 text-[12px] leading-snug text-ink">
-                Reply <span className="font-semibold">1</span> and I&apos;ll send
-                a request. You can change the slot.
-              </p>
-            </div>
           </div>
 
           <div className="border-t border-line bg-[#fbfaf7] px-3 py-2.5">
