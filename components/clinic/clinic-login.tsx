@@ -1,11 +1,7 @@
-"use client";
-
-import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
-import { loginAction } from "@/app/actions";
+import { loginFormAction } from "@/app/actions";
 import { DemoChip } from "@/components/demo-chip";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
@@ -13,26 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DISCLAIMER } from "@/lib/labels";
 
-export function ClinicLogin() {
-  const router = useRouter();
-  const [email, setEmail] = React.useState("clinic@demo.in");
-  const [code, setCode] = React.useState("123456");
-  const [error, setError] = React.useState<string | null>(null);
-  const [pending, startTransition] = React.useTransition();
-
-  function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    startTransition(async () => {
-      const result = await loginAction({ email, code });
-      if (!result.ok) {
-        setError(result.error.message);
-        return;
-      }
-      router.refresh();
-    });
-  }
-
+export function ClinicLogin({ error }: { error?: string | null }) {
   return (
     <div className="flex min-h-dvh flex-col bg-paper">
       <header className="border-b border-line">
@@ -102,15 +79,15 @@ export function ClinicLogin() {
             Sunrise Gastro &amp; General · Marathahalli
           </p>
 
-          <form className="mt-6" onSubmit={submit}>
+          <form action={loginFormAction} className="mt-6">
             <div className="space-y-4">
               <div>
                 <Label htmlFor="clinic-email">Clinic email</Label>
                 <Input
                   id="clinic-email"
+                  name="email"
                   type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  defaultValue="clinic@demo.in"
                   autoComplete="username"
                   className="mt-1.5"
                   required
@@ -120,10 +97,10 @@ export function ClinicLogin() {
                 <Label htmlFor="clinic-code">Access code</Label>
                 <Input
                   id="clinic-code"
+                  name="code"
                   type="text"
                   inputMode="numeric"
-                  value={code}
-                  onChange={(event) => setCode(event.target.value)}
+                  defaultValue="123456"
                   autoComplete="one-time-code"
                   className="mt-1.5 font-mono tracking-[0.2em]"
                   required
@@ -140,15 +117,9 @@ export function ClinicLogin() {
               </p>
             ) : null}
 
-            <Button
-              type="submit"
-              size="lg"
-              block
-              className="mt-5"
-              disabled={pending}
-            >
-              {pending ? "Signing in…" : "Sign in"}
-              {pending ? null : <ArrowRight aria-hidden="true" size={16} />}
+            <Button type="submit" size="lg" block className="mt-5">
+              Sign in
+              <ArrowRight aria-hidden="true" size={16} />
             </Button>
           </form>
 

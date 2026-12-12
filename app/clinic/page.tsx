@@ -49,9 +49,24 @@ function ConsoleError({ message }: { message: string }) {
   );
 }
 
-export default async function ClinicPage() {
+export default async function ClinicPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ login?: string }>;
+}) {
   const session = await getClinicSession();
-  if (!session) return <ClinicLogin />;
+  if (!session) {
+    const params = await searchParams;
+    return (
+      <ClinicLogin
+        error={
+          params.login === "invalid"
+            ? "That email or code does not match. Use the prefilled demo access."
+            : null
+        }
+      />
+    );
+  }
 
   try {
     const [clinic, bookings] = await Promise.all([

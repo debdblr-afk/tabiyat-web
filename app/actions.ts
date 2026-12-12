@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { findClinicUser } from "@/lib/auth";
 import {
@@ -255,24 +256,17 @@ export async function patchBookingAction(input: {
   }
 }
 
-export async function loginAction(input: {
-  email: string;
-  code: string;
-}): Promise<ActionResult<{ name: string; slug: string }>> {
-  const email = clean(input?.email, 120).toLowerCase();
-  const code = clean(input?.code, 20);
-
-  if (!email || !code) {
-    return fail("Enter the clinic email and access code.");
-  }
-
+export async function loginFormAction(formData: FormData): Promise<void> {
+  const email = clean(formData.get("email"), 120).toLowerCase();
+  const code = clean(formData.get("code"), 20);
   const user = findClinicUser(email, code);
+
   if (!user) {
-    return fail("That email or code does not match. Use the demo access shown below.", "INVALID_LOGIN");
+    redirect("/clinic?login=invalid");
   }
 
   await setClinicSession(user);
-  return { ok: true, data: { name: user.name, slug: user.slug } };
+  redirect("/clinic");
 }
 
 export async function logoutAction(): Promise<ActionResult<{ done: true }>> {

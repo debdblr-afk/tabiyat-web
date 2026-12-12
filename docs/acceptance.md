@@ -16,7 +16,7 @@ Running 7 tests using 1 worker
 ✓ acceptance 7: keyboard-only intake with visible focus (1.5s)
 ✓ geolocation denial is explained, not broken (565ms)
 
-7 passed (16.0s)
+7 passed (17.0s)
 ```
 
 | # | Criterion | Result | Evidence |
