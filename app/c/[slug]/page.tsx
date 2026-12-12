@@ -319,9 +319,16 @@ export default async function ClinicPage({
                               : "py-2.5 pr-2 text-right text-muted"
                           }
                         >
-                          {hour.open && hour.close
-                            ? `${formatHour(hour.open)} – ${formatHour(hour.close)}`
-                            : "Closed"}
+                          {hour.ranges && hour.ranges.length > 0
+                            ? hour.ranges
+                                .map(
+                                  ([open, close]) =>
+                                    `${formatHour(open)} – ${formatHour(close)}`,
+                                )
+                                .join(" · ")
+                            : hour.open && hour.close
+                              ? `${formatHour(hour.open)} – ${formatHour(hour.close)}`
+                              : "Closed"}
                         </td>
                       </tr>
                     );

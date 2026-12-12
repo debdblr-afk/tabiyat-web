@@ -95,7 +95,7 @@ export function BookingSheet({
     setSuccess(result.data);
   }
 
-  const isConsoleClinic = clinic.clinic_id === "cl_sunrise";
+  const isConsoleClinic = ["cl_sunrise", "cl_001"].includes(clinic.clinic_id);
 
   return (
     <Sheet

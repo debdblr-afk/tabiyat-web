@@ -141,6 +141,7 @@ export type ClinicHour = {
   label: string;
   open: string | null;
   close: string | null;
+  ranges?: Array<[string, string]>;
 };
 
 export type ClinicProfile = {

@@ -13,7 +13,8 @@ export const CLINIC_USERS: Record<string, ClinicUser> = {
   "clinic@demo.in": {
     email: "clinic@demo.in",
     code: "123456",
-    clinicId: "cl_sunrise",
+    // The core seed uses cl_001 for Sunrise; fixtures alias it to cl_sunrise.
+    clinicId: "cl_001",
     slug: "sunrise-gastro-general",
     name: "Sunrise Gastro & General",
   },

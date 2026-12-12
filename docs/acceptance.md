@@ -56,6 +56,23 @@ Full reports: `docs/lighthouse-mobile.report.json` and `.html`.
 Live URL check (`https://tabiyat-web.vercel.app`): also **100 / 100 / 100 / 100**, LCP 1.0s,
 CLS 0, TBT 0ms. Raw report: `docs/lighthouse-live.json`.
 
+## Real core path
+
+The repo also runs against the actual local core service (`CORE_API_URL=http://localhost:8080`,
+`NEXT_PUBLIC_MOCK=0`, `MOCK_FALLBACK_ON_ERROR=0`). Verified on 12 December 2026:
+
+- `/v1/triage` returned a real `triage_id`; `/v1/clinics/search` returned three real seeded
+  clinics for Marathahalli (Sunrise + two GP fallbacks).
+- Booking a real slot sent `X-Api-Key`, `channel:"web"` and `consent:true`; the core returned a
+  real `booking_id` and `doctor_note`.
+- The booking appeared in `/clinic` (`cl_001`), Confirm flipped it to Confirmed, and the public
+  page `/c/cl_001` showed Dr. Meera Rao, the two daily hour ranges, and the review groups.
+- The client bundle built with real env still had no `INTERNAL_API_KEY` or `CORE_API_URL`.
+- Browser console: no page errors.
+
+The deployed Vercel demo uses `NEXT_PUBLIC_MOCK=1` because the core is local-only. Switching the
+deployment to the real service is an env change, not a code change.
+
 ## Live Vercel smoke test
 
 Against `https://tabiyat-web.vercel.app`, 390 × 844:

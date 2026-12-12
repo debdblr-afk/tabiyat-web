@@ -147,7 +147,7 @@ export function ClinicConsole({
                 requests today
               </span>
               <Link
-                href={`/c/${clinic.slug}`}
+                href={`/c/${clinic.slug || clinic.clinic_id}`}
                 className={buttonVariants({ variant: "secondary", size: "sm" })}
               >
                 Public page

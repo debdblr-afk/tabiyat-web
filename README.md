@@ -84,6 +84,11 @@ sends `X-Api-Key`, times out after 9s, and surfaces the core's `error.message` �
 trace. With `NEXT_PUBLIC_MOCK=0`, a network failure falls back to fixtures only when
 `MOCK_FALLBACK_ON_ERROR` is not `0`; the fallback data is still marked demo.
 
+The real path was exercised against the local core: triage → search → booking → console
+Confirm → public profile (`cl_001`). The public-profile normalizer accepts both the brief's
+`doctor` / `hours` / `reviews` and the running core's `doctors[]` / `hours` object /
+`recent_reviews`, mapping specialty-tagged reviews into the condition vocabulary for display.
+
 ### Environment
 
 | Variable | Scope | Purpose |
@@ -139,8 +144,8 @@ npm run lighthouse          # requires the production server on :3000
 ```
 
 - **Acceptance results:** [`docs/acceptance.md`](docs/acceptance.md) — 7/7 Playwright tests pass;
-  Lighthouse mobile **100 performance / 100 accessibility / 100 best practices / 100 SEO**;
-  no key or core URL in `.next/static`.
+  the real core path also books and confirms end to end; Lighthouse mobile **100 performance /
+  100 accessibility / 100 best practices / 100 SEO**; no key or core URL in `.next/static`.
 - **Build record:** [`docs/build-log.md`](docs/build-log.md) — Architect → Coder → Tester →
   Reviewer, including the bugs found and fixed.
 - **Contract:** [`docs/contract.md`](docs/contract.md), committed verbatim.

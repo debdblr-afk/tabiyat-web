@@ -28,6 +28,14 @@ function evidenceLine(clinic: SearchClinic) {
     clinic.review_evidence;
   const bullet = bullets[0];
 
+  if (matched === 0) {
+    return {
+      lead: "No reviews mention this yet",
+      quote: null,
+      muted: true,
+    };
+  }
+
   if (matched < 3) {
     return {
       lead:
@@ -94,6 +102,7 @@ export function ClinicCard({
 }: ClinicCardProps) {
   const evidence = evidenceLine(clinic);
   const isMini = variant === "mini";
+  const publicPath = clinic.slug ?? clinic.clinic_id;
   const doctorLine = [
     clinic.doctor.name,
     specialtyLabel(clinic.doctor.specialty),
@@ -117,8 +126,8 @@ export function ClinicCard({
             </p>
           ) : (
             <h2 className="font-semibold leading-tight tracking-[-0.01em] text-ink text-[17px]">
-              {clinic.slug ? (
-                <Link href={`/c/${clinic.slug}`} className="hover:underline">
+              {publicPath ? (
+                <Link href={`/c/${publicPath}`} className="hover:underline">
                   {clinic.name}
                 </Link>
               ) : (

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { AREA_CENTROIDS, BENGALURU_CENTER } from "@/lib/labels";
 import { getMockClinic } from "@/lib/mocks/data";
 import {
   mockCreateBookingService,
@@ -177,9 +178,32 @@ function asCondition(value: unknown): ConditionTag {
     "ear_infection",
     "general",
   ];
-  return allowed.includes(value as ConditionTag)
-    ? (value as ConditionTag)
-    : "general";
+  if (allowed.includes(value as ConditionTag)) {
+    return value as ConditionTag;
+  }
+
+  // The core's public profile tags recent reviews by specialty. Map those
+  // into the closed condition vocabulary the public page groups by.
+  const bySpecialty: Record<string, ConditionTag> = {
+    gastroenterologist: "reflux",
+    dermatologist: "skin_rash",
+    orthopaedic: "knee_pain",
+    ent_specialist: "ear_infection",
+    neurologist: "migraine",
+    endocrinologist: "thyroid",
+    general_physician: "general",
+    psychiatrist: "general",
+    paediatrician: "general",
+    pulmonologist: "general",
+    cardiologist: "general",
+    gynaecologist: "general",
+    ophthalmologist: "general",
+    urologist: "general",
+    dentist: "general",
+    physiotherapist: "general",
+  };
+
+  return typeof value === "string" ? (bySpecialty[value] ?? "general") : "general";
 }
 
 function asSource(value: unknown): ReviewSource {
@@ -276,7 +300,8 @@ function normalizeSearchClinic(payload: unknown): SearchClinic {
         : [],
     },
     slug: typeof raw.slug === "string" ? raw.slug : undefined,
-    is_demo: Boolean(raw.is_demo),
+    is_demo:
+      Boolean(raw.is_demo) || Boolean(evidence.demo_data) || isMockMode(),
   };
 }
 
@@ -284,6 +309,18 @@ function defaultHours(): ClinicHour[] {
   return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].map(
     (label, day) => ({ day, label, open: null, close: null }),
   );
+}
+
+function rangesFrom(value: unknown): Array<[string, string]> {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((entry) => {
+      if (!Array.isArray(entry) || entry.length < 2) return null;
+      const open = typeof entry[0] === "string" ? entry[0] : null;
+      const close = typeof entry[1] === "string" ? entry[1] : null;
+      return open && close ? ([open, close] as [string, string]) : null;
+    })
+    .filter((entry): entry is [string, string] => entry !== null);
 }
 
 function normalizeHours(raw: Record<string, unknown>): ClinicHour[] {
@@ -295,6 +332,30 @@ function normalizeHours(raw: Record<string, unknown>): ClinicHour[] {
         label: text(record.label, ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][index] ?? "Day"),
         open: typeof record.open === "string" ? record.open : null,
         close: typeof record.close === "string" ? record.close : null,
+      };
+    });
+  }
+
+  // The core public profile uses {"sun":[],"mon_sat":[["10:00","13:00"], ...]}.
+  const hoursObject = asRecord(raw.hours);
+  if (hoursObject) {
+    const names = [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+    ];
+    return names.map((label, day) => {
+      const ranges = rangesFrom(day === 0 ? hoursObject.sun : hoursObject.mon_sat);
+      return {
+        day,
+        label,
+        open: ranges[0]?.[0] ?? null,
+        close: ranges[0]?.[1] ?? null,
+        ranges,
       };
     });
   }
@@ -335,7 +396,7 @@ function normalizeHours(raw: Record<string, unknown>): ClinicHour[] {
 function normalizeReview(payload: unknown, index: number): ClinicReview {
   const raw = asRecord(payload) ?? {};
   return {
-    id: text(raw.id, `rv_${index}`),
+    id: text(raw.id, text(raw.review_id, `rv_${index}`)),
     condition_tag: asCondition(raw.condition_tag),
     rating: number(raw.rating, 4),
     wait_time_rating: number(raw.wait_time_rating, number(raw.rating, 4)),
@@ -350,10 +411,20 @@ function normalizeReview(payload: unknown, index: number): ClinicReview {
 
 function normalizeProfile(payload: unknown, slug: string): ClinicProfile {
   const raw = asRecord(payload) ?? {};
-  const doctor = asRecord(raw.doctor) ?? {};
-  const reviews = Array.isArray(raw.reviews)
-    ? raw.reviews.map((review, index) => normalizeReview(review, index))
-    : [];
+  const doctor =
+    asRecord(raw.doctor) ??
+    (Array.isArray(raw.doctors) ? asRecord(raw.doctors[0]) : null) ??
+    {};
+  const rawReviews = Array.isArray(raw.reviews)
+    ? raw.reviews
+    : Array.isArray(raw.recent_reviews)
+      ? raw.recent_reviews
+      : [];
+  const reviews = rawReviews.map((review, index) =>
+    normalizeReview(review, index),
+  );
+  const area = text(raw.area);
+  const location = AREA_CENTROIDS[area] ?? BENGALURU_CENTER;
 
   return {
     clinic_id: text(raw.clinic_id, text(raw.id, slug)),
@@ -371,10 +442,10 @@ function normalizeProfile(payload: unknown, slug: string): ClinicProfile {
         : [],
     },
     address: text(raw.address),
-    area: text(raw.area),
+    area,
     pincode: text(raw.pincode),
-    lat: number(raw.lat, 12.9569),
-    lng: number(raw.lng, 77.7011),
+    lat: number(raw.lat, location.lat),
+    lng: number(raw.lng, location.lng),
     phone: text(raw.phone),
     fees_inr: number(raw.fees_inr),
     hours: normalizeHours(raw),
@@ -405,10 +476,13 @@ function normalizeBooking(payload: unknown, clinicId = ""): ClinicBooking {
         : null,
     complaint:
       text(raw.complaint, text(raw.patient_complaint)) ||
-      extractFromNote(note, /Complaint \(patient['’]s words\): "([^"]*)"/i),
+      extractFromNote(
+        note,
+        /Complaint \((?:patient['’]s|their) words\): "([^"]*)"/i,
+      ),
     patient_summary:
       text(raw.patient_summary, text(raw.summary)) ||
-      extractFromNote(note, /^Tabiyat summary: (.+)$/im),
+      extractFromNote(note, /^(?:Tabiyat summary|Summary): (.+)$/im),
     doctor_note: note,
     consent_ts:
       typeof raw.consent_ts === "string" ? raw.consent_ts : null,

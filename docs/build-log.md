@@ -47,6 +47,11 @@ note is stored outside this public repo, as requested.
 
 ## Reviewer
 
+- Real-core run with `NEXT_PUBLIC_MOCK=0` against the local FastAPI service: three real seeded
+  clinics, a real booking, console Confirm, and the real public profile (`doctors[]`,
+  `recent_reviews`, two daily hour ranges). No browser errors.
+- Adapted the profile normalizer to accept both the brief's shape and the running core's shape,
+  and mapped specialty-tagged reviews into the closed condition vocabulary for display.
 - `npm run check:secrets`: no `INTERNAL_API_KEY`, `CORE_API_URL` or `localhost:8080` in
   `.next/static`.
 - Lighthouse mobile (simulated throttling): performance 100, accessibility 100,

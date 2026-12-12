@@ -367,7 +367,10 @@ export const CLINIC_PROFILES: ClinicProfile[] = [
 ];
 
 export function getMockClinic(idOrSlug: string): ClinicProfile | undefined {
+  // The real core seed calls Sunrise cl_001. Keep the fixture id but let the
+  // seeded console session resolve it in mock mode too.
+  const alias = idOrSlug === "cl_001" ? "cl_sunrise" : idOrSlug;
   return CLINIC_PROFILES.find(
-    (clinic) => clinic.clinic_id === idOrSlug || clinic.slug === idOrSlug,
+    (clinic) => clinic.clinic_id === alias || clinic.slug === idOrSlug,
   );
 }

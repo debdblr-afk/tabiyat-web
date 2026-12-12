@@ -165,8 +165,15 @@ export async function listMockBookings(clinicId?: string): Promise<ClinicBooking
     } satisfies ClinicBooking;
   });
 
+  const clinicIds =
+    clinicId === "cl_001"
+      ? ["cl_001", "cl_sunrise"]
+      : clinicId
+        ? [clinicId]
+        : null;
+
   return all
-    .filter((booking) => !clinicId || booking.clinic_id === clinicId)
+    .filter((booking) => !clinicIds || clinicIds.includes(booking.clinic_id))
     .sort(
       (a, b) =>
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),

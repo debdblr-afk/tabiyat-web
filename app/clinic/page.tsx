@@ -76,7 +76,7 @@ export default async function ClinicPage({
 
     if (!clinic) {
       return (
-        <ConsoleError message="The clinic profile could not be found. The demo login maps to cl_sunrise." />
+        <ConsoleError message="The clinic profile could not be found. The demo login maps to the seeded Sunrise clinic." />
       );
     }
 
@@ -84,7 +84,7 @@ export default async function ClinicPage({
       <ClinicConsole
         clinic={clinic}
         initialBookings={bookings}
-        reviewLink={`${getSiteUrl()}/c/${clinic.slug}#reviews`}
+        reviewLink={`${getSiteUrl()}/c/${clinic.slug || clinic.clinic_id}#reviews`}
       />
     );
   } catch (error) {
