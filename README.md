@@ -144,7 +144,8 @@ npm run lighthouse          # requires the production server on :3000
 - **Build record:** [`docs/build-log.md`](docs/build-log.md) — Architect → Coder → Tester →
   Reviewer, including the bugs found and fixed.
 - **Contract:** [`docs/contract.md`](docs/contract.md), committed verbatim.
-- **Lighthouse reports:** `docs/lighthouse-mobile.report.json` and `.html`.
+- **Lighthouse reports:** `docs/lighthouse-mobile.report.json` / `.html` and
+  `docs/lighthouse-live.json` (the deployed URL also scores 100 across all four categories).
 - **Sponsor note:** the 3-line private note for Shelled reviewers and the exported run-log
   screenshot are kept outside this public repo. This build ran in OpenCode, not Shelled Omni,
   so there is no Omni run link to publish.

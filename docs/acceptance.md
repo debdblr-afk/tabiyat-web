@@ -53,6 +53,9 @@ LCP 0.8 s · CLS 0 · TBT 0 ms
 
 Full reports: `docs/lighthouse-mobile.report.json` and `.html`.
 
+Live URL check (`https://tabiyat-web.vercel.app`): also **100 / 100 / 100 / 100**, LCP 1.0s,
+CLS 0, TBT 0ms. Raw report: `docs/lighthouse-live.json`.
+
 ## Live Vercel smoke test
 
 Against `https://tabiyat-web.vercel.app`, 390 × 844:
