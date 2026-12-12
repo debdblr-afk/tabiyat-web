@@ -16,7 +16,7 @@ Running 7 tests using 1 worker
 ✓ acceptance 7: keyboard-only intake with visible focus (1.5s)
 ✓ geolocation denial is explained, not broken (565ms)
 
-7 passed (17.9s)
+7 passed (16.0s)
 ```
 
 | # | Criterion | Result | Evidence |
@@ -52,6 +52,17 @@ LCP 0.8 s · CLS 0 · TBT 0 ms
 ```
 
 Full reports: `docs/lighthouse-mobile.report.json` and `.html`.
+
+## Live Vercel smoke test
+
+Against `https://tabiyat-web.vercel.app`, 390 × 844:
+
+- 3 clinic cards in 1.35s after "See clinics".
+- Booking sent from `/intake`, appeared at the top of `/clinic`, Confirm flipped it to
+  Confirmed and the toast read "Patient notified · Web request · BK-EWO34A".
+- Emergency demo: 0 clinic cards, 0 booking buttons.
+- Aster public page: "Only 2 reviews mention this." shown.
+- No page errors in the browser console.
 
 ## Manual checks
 

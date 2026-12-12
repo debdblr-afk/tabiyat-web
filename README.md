@@ -51,7 +51,7 @@ Small-sample honesty is visible: **Aster Skin Studio** has two reviews, so its c
 ## Run locally — mocks (the deployed demo)
 
 ```bash
-git clone <this-repo> tabiyat-web
+git clone https://github.com/debdblr-afk/tabiyat-web.git
 cd tabiyat-web
 npm install
 cp .env.example .env.local
@@ -145,9 +145,9 @@ npm run lighthouse          # requires the production server on :3000
   Reviewer, including the bugs found and fixed.
 - **Contract:** [`docs/contract.md`](docs/contract.md), committed verbatim.
 - **Lighthouse reports:** `docs/lighthouse-mobile.report.json` and `.html`.
-- **Sponsor note:** the 3-line private note for Shelled reviewers is kept outside this public
-  repo (see the handoff). This build ran in OpenCode, not Shelled Omni, so there is no Omni run
-  link to publish.
+- **Sponsor note:** the 3-line private note for Shelled reviewers and the exported run-log
+  screenshot are kept outside this public repo. This build ran in OpenCode, not Shelled Omni,
+  so there is no Omni run link to publish.
 
 ## Deploy
 
